@@ -30,7 +30,7 @@ ordens: list[Ordem] = [
     Ordem(id=1, cliente="Marca A", peca="Casaco", quantidade=120),
     Ordem(id=2, cliente="Marca B", peca="Calcas", quantidade=300, fase="costura"),
 ]
-
+proximo_id = 3
 
 @app.get("/ordens")
 def listar_ordens():
@@ -39,7 +39,9 @@ def listar_ordens():
 
 @app.post("/ordens", status_code=201)
 def criar_ordem(nova: NovaOrdem):
-    ordem = Ordem(id=len(ordens) + 1, **nova.model_dump())
+    global proximo_id
+    ordem = Ordem(id=proximo_id, **nova.model_dump())
+    proximo_id += 1
     ordens.append(ordem)
     return ordem
 
@@ -52,4 +54,13 @@ def avancar_fase(ordem_id: int):
             if i < len(FASES) - 1:
                 ordem.fase = FASES[i + 1]
             return ordem
+    raise HTTPException(status_code=404, detail="Ordem nao encontrada")
+
+
+@app.delete("/ordens/{ordem_id}", status_code=204)
+def apagar_ordem(ordem_id: int):
+    for i, ordem in enumerate(ordens):
+        if ordem.id == ordem_id:
+            ordens.pop(i)
+            return
     raise HTTPException(status_code=404, detail="Ordem nao encontrada")
