@@ -13,6 +13,8 @@ export default function Home() {
     const [peca, setPeca] = useState("");
     const [cliente, setCliente] = useState("");
     const [quantidade, setQuantidade] = useState(1);
+    const [ordemAApagar, setOrdemAApagar] = useState<number | null>(null); // estado para armazenar o ID da ordem a apagar
+
 
     // 1. Ler as ordens quando a pagina abre
     useEffect(() => {
@@ -30,15 +32,21 @@ export default function Home() {
     async function criar(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
         setErro(null);
+        if (!cliente.trim() || !peca.trim()) {
+            return setErro("Erro ao criar nova ordem, por favor preencha todos os campos.");
+        }
+        if (quantidade < 1) {
+            return setErro("Erro ao criar nova ordem: a quantidade tem de ser maior que 0.");
+        }
         const res = await fetch(`${API}/ordens`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ cliente, peca, quantidade }),
         });
-        //if (!res.ok) return setErro(`Erro ao criar: ${res.status}`);
+
         if (!res.ok) {
             if (res.status === 422) {
-                return setErro("Erro ao criar nova ordem, por favor preencha todos os campos.");
+                return setErro("Erro ao criar nova ordem: verifique os dados (a quantidade tem de ser maior que 0).");
             }
             return setErro(`Erro ao criar: ${res.status}`);
         }
@@ -63,47 +71,101 @@ export default function Home() {
         if (!res.ok) return setErro(`Erro ao apagar: ${res.status}`);
         setOrdens(ordens.filter((o) => o.id !== id));
     }
-
+    // 5.Janela confirmação para apagar ordem
+    async function confirmarApagar() {
+        if (ordemAApagar === null) return; //se não houver ordem escolhida, não faz nada
+        await apagar(ordemAApagar);
+        setOrdemAApagar(null);
+    }
 
     if (aCarregar) return <p>A carregar...</p>;
     const totalPecas = ordens.reduce((soma, o) => soma + o.quantidade, 0);
     const pecasEmCurso = ordens
         .filter((o) => o.fase !== "concluida")
         .reduce((soma, o) => soma + o.quantidade, 0);
+
+    const camposVazios = !cliente.trim() || !peca.trim() || quantidade < 1;
+    const classesCampo =
+        "border border-gray-400 rounded-md px-2 py-1 mr-2 " +
+        "focus:outline-none focus:ring-2 focus:ring-gray-300";
+
     return (
-        <main style={{ padding: 24, maxWidth: 600 }}>
-            <h1>Ordens de producao</h1>
-            <p>Total de peças: {totalPecas} · Em curso: {pecasEmCurso}</p>
-            {erro && <p style={{ color: "red" }}>{erro}</p>}
-            <form onSubmit={criar} style={{ marginBottom: 16 }}>
+        <main style={{ padding: 24, maxWidth: 720 }}>
+            <h1 className="text-3xl font-bold mb-2">Ordens de produção</h1>
+            <p className="text-sm text-gray-600 mb-4">Total de peças: {totalPecas} · Em curso: {pecasEmCurso}</p>
+            {erro && <p className="text-sm text-red-600 mb-2">{erro}</p>}
+            <form onSubmit={criar} noValidate style={{ marginBottom: 16 }}>
 
                 <input placeholder="Cliente"
                     value={cliente}
                     onChange={(e) => setCliente(e.target.value)}
-                    style={{ border: "1px solid #888", padding: 4, marginRight: 8 }}
+                    className={classesCampo}
                 />
 
-                <input placeholder="Peca"
+                <input placeholder="Peça"
                     value={peca}
                     onChange={(e) => setPeca(e.target.value)}
-                    style={{ border: "1px solid #888", padding: 4, marginRight: 8 }}
+                    className={classesCampo}
                 />
 
                 <input type="number"
                     min={1}
                     value={quantidade}
                     onChange={(e) => setQuantidade(Number(e.target.value))}
-                    style={{ border: "1px solid #888", padding: 4, marginRight: 8, width: 80 }}
+                    className={classesCampo + " w-20"}
                 />
 
-                <button type="submit" style={{ border: "1px solid #888", padding: "4px 10px", cursor: "pointer" }}>
+                <button
+                    type="submit"
+                    className={
+                        "border border-gray-400 rounded-md px-3 py-1 transition duration-150 " +
+                        (camposVazios
+                            ? "opacity-40 cursor-not-allowed"
+                            : "cursor-pointer hover:bg-gray-100 hover:-translate-y-0.5 active:bg-gray-300 active:translate-y-0")
+                    }
+                >
                     Criar ordem
                 </button>
 
             </form>
-            {ordens.map((o) => (
-                <CartaoOrdem key={o.id} ordem={o} aoAvancar={avancar} aoApagar={apagar} />
-            ))}
-        </main>
+            {
+                ordens.map((o) => (
+                    <CartaoOrdem key={o.id} ordem={o} aoAvancar={avancar} aoApagar={(id) => setOrdemAApagar(id)} />
+                ))
+            }
+
+            {ordemAApagar !== null && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+                    onClick={() => setOrdemAApagar(null)}
+                >
+                    <div
+                        className="bg-white text-gray-900 rounded-lg shadow-lg p-6 w-full max-w-md"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <h2 className="text-lg font-bold mb-2">Apagar ordem</h2>
+                        <p className="mb-6">
+                            Tens a certeza que queres apagar a ordem #{ordemAApagar}?
+                            <br /> Esta ação não pode ser desfeita.
+                        </p>
+
+                        <div className="flex justify-end gap-2">
+                            <button
+                                onClick={() => setOrdemAApagar(null)}
+                                className="border border-gray-400 rounded-md px-3 py-1 cursor-pointer transition duration-150 hover:bg-gray-100"
+                            >
+                                Cancelar
+                            </button>
+                            <button
+                                onClick={confirmarApagar}
+                                className="rounded-md px-3 py-1 cursor-pointer bg-red-600 text-white transition duration-150 hover:bg-red-700"
+                            >
+                                Apagar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </main >
     );
 }

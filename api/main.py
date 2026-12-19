@@ -28,7 +28,7 @@ class Ordem(NovaOrdem):
 
 ordens: list[Ordem] = [
     Ordem(id=1, cliente="Marca A", peca="Casaco", quantidade=120),
-    Ordem(id=2, cliente="Marca B", peca="Calcas", quantidade=300, fase="costura"),
+    Ordem(id=2, cliente="Marca B", peca="Calças", quantidade=300, fase="costura"),
 ]
 proximo_id = 3
 
@@ -54,7 +54,7 @@ def avancar_fase(ordem_id: int):
             if i < len(FASES) - 1:
                 ordem.fase = FASES[i + 1]
             return ordem
-    raise HTTPException(status_code=404, detail="Ordem nao encontrada")
+    raise HTTPException(status_code=404, detail="Ordem não encontrada")
 
 
 @app.delete("/ordens/{ordem_id}", status_code=204)
@@ -63,4 +63,4 @@ def apagar_ordem(ordem_id: int):
         if ordem.id == ordem_id:
             ordens.pop(i)
             return
-    raise HTTPException(status_code=404, detail="Ordem nao encontrada")
+    raise HTTPException(status_code=404, detail="Ordem não encontrada")
