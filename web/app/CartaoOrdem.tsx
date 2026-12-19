@@ -27,6 +27,7 @@ export default function CartaoOrdem({ ordem, aoAvancar, aoApagar }: Props) {
         "transition duration-150 " +
         "hover:bg-gray-100 hover:-translate-y-0.5 " +
         "active:bg-gray-300 active:translate-y-0 " +
+        "dark:hover:bg-gray-800 dark:active:bg-gray-700 " +
         "disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0";
     return (
         <div style={{ border: "1px solid #ccc", borderRadius: 8, padding: 12, marginBottom: 8 }}>
@@ -38,7 +39,7 @@ export default function CartaoOrdem({ ordem, aoAvancar, aoApagar }: Props) {
             <button onClick={() => aoAvancar(ordem.id)} disabled={ordem.fase === "concluida"} className={classesBotao}>
                 Avançar fase
             </button>
-            <button onClick={() => aoApagar(ordem.id)} className={classesBotao + " hover:bg-red-100 hover:border-red-500"}>
+            <button onClick={() => aoApagar(ordem.id)} className={classesBotao + " hover:bg-red-100 hover:border-red-500 dark:hover:bg-red-950 dark:hover:text-red-300"}>
                 Apagar ordem
             </button>
 

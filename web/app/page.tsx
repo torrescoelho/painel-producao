@@ -92,7 +92,7 @@ export default function Home() {
     return (
         <main style={{ padding: 24, maxWidth: 720 }}>
             <h1 className="text-3xl font-bold mb-2">Ordens de produção</h1>
-            <p className="text-sm text-gray-600 mb-4">Total de peças: {totalPecas} · Em curso: {pecasEmCurso}</p>
+            <p className="text-sm text-gray-600 mb-4 dark:text-gray-400 mb-4">Total de peças: {totalPecas} · Em curso: {pecasEmCurso}</p>
             {erro && <p className="text-sm text-red-600 mb-2">{erro}</p>}
             <form onSubmit={criar} noValidate style={{ marginBottom: 16 }}>
 
@@ -121,7 +121,7 @@ export default function Home() {
                         "border border-gray-400 rounded-md px-3 py-1 transition duration-150 " +
                         (camposVazios
                             ? "opacity-40 cursor-not-allowed"
-                            : "cursor-pointer hover:bg-gray-100 hover:-translate-y-0.5 active:bg-gray-300 active:translate-y-0")
+                            : "cursor-pointer hover:bg-gray-100 hover:-translate-y-0.5 active:bg-gray-300 active:translate-y-0 dark:hover:bg-gray-800 dark:active:bg-gray-700")
                     }
                 >
                     Criar ordem
