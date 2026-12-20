@@ -1,5 +1,7 @@
 # Painel de Ordens de Produção
 
+🇬🇧 [English version](README.en.md)
+
 Aplicação full-stack para acompanhar ordens de produção numa fábrica têxtil.
 Cada ordem passa pelas fases corte → costura → acabamento → embalagem → concluída.
 
@@ -7,7 +9,7 @@ O frontend, em Next.js e TypeScript, comunica com uma API REST em FastAPI que li
 
 ![Captura do painel](docs/screenshot.png)
 
-![Janela de confirmação ao apagar uma ordem](docs/confirmacao.png)
+![Janela de confirmação ao apagar uma ordem](docs/confirmation.png)
 
 ## Funcionalidades
 
